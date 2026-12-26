@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROB RUN | 店舗支配メモ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#19263a;font:14px/1.55 "Segoe UI","Yu Gothic UI",sans-serif}main,header>div{width:min(1090px,94%);margin:auto}header{background:#162337;color:white}header>div,.bar,.brand,nav,.tools,.shop{display:flex;align-items:center;gap:12px}header>div,.bar{justify-content:space-between}header>div{height:66px}.brand{font:bold italic 21px Arial;letter-spacing:-1px}.brand b{color:#baf64e}.brand svg{width:32px;color:#baf64e}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #d7dfe8;padding:9px 13px;border-radius:8px;min-width:0}button,select{cursor:pointer}button{font-weight:600}button:hover{filter:brightness(.94)}:focus-visible{outline:2px solid #517cff}header button{background:#24344b;border-color:#42516a;font-size:12px}#status{font-size:12px;color:#c7d6ed}.bar{margin:30px 0 22px;flex-wrap:wrap}h1{margin:0;font-size:28px;letter-spacing:.03em}small,.muted,footer{color:#62718a;font-size:12px}#state{width:144px}nav{display:grid;grid-template-columns:repeat(4,1fr)}nav button{text-align:left;padding:16px 18px;border-radius:12px;position:relative;overflow:hidden}nav button.active{color:white;background:#20324b;border-color:#20324b}nav strong{font:750 21px Arial}nav span{float:right;font-size:13px;margin-top:4px}nav i{display:block;background:#8496ab42;height:4px;margin-top:13px;border-radius:4px;overflow:hidden}nav em{display:block;height:100%;background:var(--c)}.tools{margin:22px 0 13px;flex-wrap:wrap;gap:8px}#query{width:300px;max-width:100%}.primary{background:#2457d6;color:white;border-color:#2457d6;margin-left:auto}.sheet,dialog{background:white;border:1px solid #dce3eb;border-radius:13px;overflow:hidden}.row{display:grid;grid-template-columns:2fr 1.35fr 1.55fr 115px 36px;align-items:center;gap:16px;padding:13px 18px;border-bottom:1px solid #e9edf2}.row:last-child{border:0}.head{background:#eaf0f6;color:#50617a;font-weight:bold;font-size:12px}.shop b{display:block}.badge{font:bold 13px Arial;background:#e6eeff;color:#2554bd;padding:10px 8px;border-radius:8px}.t6{background:#fff0d8;color:#994708}.t12{background:#efe7ff;color:#7341be}.row input{width:100%;padding:8px 10px}.row .note{background:#f7f9fc;border-color:transparent}.row .filled{color:#16449f;background:#edf4ff;font-weight:bold}.edit{padding:6px;border:0;color:#526586;font-size:18px}.date{border:0;color:#63748c;font-size:12px;padding:5px 0;text-align:left;font-weight:400}.date:hover{color:#2457d6}footer{margin:16px 0 40px}a{color:#355aa0}dialog{width:min(410px,94%);padding:24px;color:inherit;overflow:auto}dialog::backdrop{background:#101e3866}dialog input,dialog select{display:block;width:100%;margin:5px 0 15px}h2{margin:0 0 18px}dialog .tools{margin-bottom:0}#remove{color:#b82c34}#summary{margin-top:6px;color:#596984}#empty{text-align:center;padding:35px}.error{color:#ffbe91!important}
+@media(max-width:780px){.row{grid-template-columns:1fr 1fr 32px;gap:8px;padding:13px}.shop{grid-column:1/3}.edit{grid-area:1/3}.date{grid-column:1/4;padding:0}.head{display:none}nav{gap:5px}nav button{padding:11px 8px}nav span{display:block;float:none;font-size:11px}nav strong{font-size:17px}#query{width:100%}.tools{gap:6px}.tools>*{font-size:13px;padding:9px}.bar{margin:18px 0}h1{font-size:24px}.brand{font-size:17px;gap:5px}header .tools{margin:0}header button{padding:6px!important}#status{font-size:10px}.brand svg{width:23px}}
+</style>
+<header><div><div class="brand"><svg viewBox="0 0 32 32" fill="currentColor"><path d="M2 4h28l-4 7H13l-3 5h15l-4 7h-4l4 6h-9l-4-7H1l5-9H0z"/></svg><span>ROB <b>RUN</b></span></div><div class="tools"><span id="status" role="status"></span><button id="backup">書き出し</button><button id="restore">読込</button></div></div></header>
+<main>
+<div class="bar"><div><h1>店舗支配メモ</h1><div id="summary"></div></div><label>サーバー　<input id="state" placeholder="State 名を入力"></label></div>
+<nav id="tabs"></nav>
+<div class="tools"><input type="search" id="query" placeholder="店舗・クラン・メモを検索"><select id="filter" aria-label="記録状況"><option value="">全ステータス</option><option>未確認</option><option>支配中</option><option>無所属</option></select><button id="copy">一覧をコピー</button><button id="add" class="primary">＋ 店舗追加</button></div>
+<div class="sheet"><div class="row head"><span>対戦形式 ／ 店舗</span><span>管理クラン</span><span>メモ</span><span>最終確認</span><span></span></div><div id="rows"></div></div>
+<datalist id="names"></datalist><input type="file" id="file" accept=".json" hidden>
+<footer>クラン名は直接入力できます。空欄は未確認、支配クランがいない場合は「無所属」と入力してください。確認日時を押すと現在時刻に更新します。<br>このブラウザーに1サーバー分を保存します。別の端末への移行やバックアップには「書き出し」を使ってください。<br>店舗情報　<a href="https://robrunstatus.com/guides/clan" target="_blank" rel="noopener">ROB RUN Status</a>　／　<a href="https://robrunstatus.com/map" target="_blank" rel="noopener">Looty Bay マップ</a></footer>
+</main>
+<dialog id="modal"><form id="form"><h2 id="heading"></h2><label>対戦形式<select id="mode"><option value="3">3v3</option><option value="6">6v6</option><option value="12">12v12</option></select></label><label>店舗名<input id="title" required pattern=".*\S.*"></label><label>場所・英語名<input id="place"></label><div class="tools"><button type="button" id="remove">削除</button><button type="button" id="cancel">キャンセル</button><button class="primary">保存</button></div></form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), key='robrun.territory.v1', types=[3,6,12];
+let data={state:'',shops:[]},tab=0,editing,blocked=false;
+function add(t,n,p){data.shops.push({t,n,p,c:'',m:'',d:0})}
+for(const [n,p] of [['カフェ','Ocean Breeze Café'],['カフェ','Rusty Burgers Café'],['薬局','Sunny Beach'],['薬局','Downtown'],['コンビニ','Sunny Beach'],['コンビニ','Central Downtown'],['コンビニ','Northern Downtown'],['銃器店','West'],['銃器店','East'],['装備店','West'],['装備店','East'],['ホテル','Seasons Hotel'],['ホテル','Reef Hotel'],['電化製品店','Sunny Beach'],['電化製品店','Downtown']])add(3,n,p);
+add(6,'ガソリンスタンド','Gas Station');add(6,'ストリップクラブ','Strip Club');add(6,'宝石店','West');add(6,'宝石店','East');add(12,'銀行','Looty Bay Bank');add(12,'美術館','Art Gallery');add(12,'グランドホテル','Grand Hotel');
+function read(raw){let a=JSON.parse(raw);if(typeof a.state!=='string'||!Array.isArray(a.shops)||!a.shops.every(r=>types.includes(r.t)&&['n','p','c','m'].every(k=>typeof r[k]==='string')&&Number.isFinite(r.d)&&r.d>=0&&r.d<8.64e15))throw Error();return a}
+function showStatus(s,b=false){$('status').textContent=s;$('status').className=b?'error':''}
+try{let raw=localStorage.getItem(key);if(raw)data=read(raw);showStatus('自動保存 ON')}catch{blocked=true;showStatus('保存不可・要書き出し',true)}
+function save(){try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(data));showStatus('✓ 保存済み')}catch{showStatus('保存不可・要書き出し',true)}}
+function kind(r){return !r.c.trim()?'未確認':r.c.trim()==='無所属'?'無所属':'支配中'}
+function list(){let q=$('query').value.trim().toLowerCase(),f=$('filter').value;return data.shops.filter(r=>(!tab||tab===r.t)&&(!f||kind(r)===f)&&[r.n,r.p,r.c,r.m].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.t-b.t)}
+function el(parent,tag,cls='',txt=''){let a=document.createElement(tag);a.className=cls;a.textContent=txt;parent.append(a);return a}
+function mode(t){return t?t+'v'+t:'すべて'}
+function counters(){
+$('tabs').replaceChildren();
+[0,...types].forEach((t,i)=>{let arr=data.shops.filter(r=>!t||t===r.t),k=arr.filter(r=>r.c.trim()).length,b=el($('tabs'),'button',tab===t?'active':'');el(b,'strong','',mode(t));el(b,'span','',k+' / '+arr.length+' 店');let bar=el(el(b,'i'),'em');bar.style.width=100*k/(arr.length||1)+'%';bar.style.background=['#69cf9e','#689aff','#f4ae4b','#b591f8'][i];b.onclick=()=>{tab=t;render()}});
+let a=list();$('summary').textContent=a.length+' 店を表示　｜　'+['支配中','未確認','無所属'].map(s=>s+' '+a.filter(r=>kind(r)===s).length).join('　')}
+function names(){$('names').replaceChildren();for(let c of new Set(['無所属',...data.shops.map(r=>r.c.trim()).filter(Boolean)]))el($('names'),'option').value=c}
+function date(r){return r.d?new Date(r.d).toLocaleString('ja-JP',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'未確認'}
+function render(){
+$('state').value=data.state;counters();names();$('rows').replaceChildren();
+if(!list().length)el($('rows'),'div','','該当する店舗がありません').id='empty';
+for(let r of list()){
+let row=el($('rows'),'div','row'),shop=el(row,'div','shop');el(shop,'span','badge t'+r.t,mode(r.t));let info=el(shop,'div');el(info,'b','',r.n);el(info,'small','',r.p);
+let c=el(row,'input'),m=el(row,'input','note'),d=el(row,'button','date'),edit=el(row,'button','edit','✎');
+function refresh(){c.className=kind(r)==='支配中'?'filled':'';d.textContent=date(r);d.title='クリックで再確認'}
+refresh();c.value=r.c;c.placeholder='未確認';c.setAttribute('list','names');m.value=r.m;m.placeholder='メモを追加';c.ariaLabel=r.n+r.p+' 管理クラン';m.ariaLabel=r.n+r.p+' メモ';
+c.oninput=()=>{r.c=c.value;r.d=r.c.trim()?Date.now():0;refresh();save();counters()};c.onchange=names;
+m.oninput=()=>{r.m=m.value;save()};d.onclick=()=>{if(!r.c.trim())return c.focus();r.d=Date.now();refresh();save()};edit.title='店舗を編集';edit.onclick=()=>openEdit(r)
+}}
+function openEdit(r){editing=r;$('heading').textContent=r?'店舗を編集':'店舗を追加';$('mode').value=r?.t||tab||3;$('title').value=r?.n||'';$('place').value=r?.p||'';$('remove').hidden=!r;$('modal').showModal()}
+$('add').onclick=()=>openEdit();$('cancel').onclick=()=>$('modal').close();
+$('remove').onclick=()=>{if(confirm(editing.n+' '+editing.p+' の記録を削除しますか？')){data.shops.splice(data.shops.indexOf(editing),1);$('modal').close();save();render()}};
+$('form').onsubmit=e=>{e.preventDefault();let t=+$('mode').value,n=$('title').value.trim(),p=$('place').value.trim();if(editing)Object.assign(editing,{t,n,p});else add(t,n,p);if(tab)tab=t;$('query').value=$('filter').value='';$('modal').close();save();render();if(!editing)document.querySelectorAll('.row .shop + input')[list().indexOf(data.shops.at(-1))].focus()};
+$('query').oninput=render;$('filter').onchange=render;$('state').oninput=e=>{data.state=e.target.value;save()};
+$('backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='ROBRUN-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('restore').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.value='';try{let a=read(await f.text());if(confirm(a.state+' '+a.shops.length+'店舗のデータで現在の記録を置き換えますか？')){data=a;blocked=false;tab=0;$('query').value=$('filter').value='';save();render()}}catch{alert('書き出したJSONファイルを選択してください。')}};
+$('copy').onclick=async()=>{let s=['ROB RUN '+data.state,...list().map(r=>[mode(r.t),r.n,r.p,'→',r.c.trim()||'未確認',r.m].join(' '))].join('\n');try{await navigator.clipboard.writeText(s);$('copy').textContent='コピー済み';setTimeout(()=>$('copy').textContent='一覧をコピー',1800)}catch{prompt('選択してコピーしてください',s)}};
+render()
+</script></html>
+
